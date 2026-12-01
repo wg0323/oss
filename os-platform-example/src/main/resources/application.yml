@@ -1,0 +1,17 @@
+server:
+  port: 8082
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: os-platform-example
+
+os:
+  example:
+    platform-endpoint: ${OS_EXAMPLE_PLATFORM_ENDPOINT:http://127.0.0.1:8080}
+    app-key: ${OS_EXAMPLE_APP_KEY:ak_5c89ea3d88b83066fd9ad2f0}
+    app-secret: ${OS_EXAMPLE_APP_SECRET:sk_dad38d405bd71cf36279870fcd4444a4}

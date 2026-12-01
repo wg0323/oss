@@ -1,0 +1,84 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: os-platform
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${OS_DB_URL:jdbc:mysql://127.0.0.1:3306/os_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${OS_DB_USERNAME:root}
+    password: ${OS_DB_PASSWORD:123456}
+  data:
+    redis:
+      host: ${OS_REDIS_HOST:127.0.0.1}
+      port: ${OS_REDIS_PORT:6379}
+      password: ${OS_REDIS_PASSWORD:}
+      database: ${OS_REDIS_DATABASE:0}
+  session:
+    store-type: redis
+    timeout: 30m
+    redis:
+      namespace: os:session
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis-plus:
+  global-config:
+    banner: false
+    db-config:
+      id-type: ASSIGN_ID
+  configuration:
+    map-underscore-to-camel-case: true
+
+minio:
+  internal-endpoint: ${OS_MINIO_INTERNAL_ENDPOINT:http://127.0.0.1:9000}
+  public-endpoint: ${OS_MINIO_PUBLIC_ENDPOINT:http://127.0.0.1:9000}
+  access-key: ${OS_MINIO_ACCESS_KEY:osadmin}
+  secret-key: ${OS_MINIO_SECRET_KEY:osadmin123}
+  region: ${OS_MINIO_REGION:us-east-1}
+  bucket: ${OS_MINIO_BUCKET:os-platform}
+  sse-enabled: ${OS_MINIO_SSE_ENABLED:false}
+  public-bucket: ${OS_MINIO_PUBLIC_BUCKET:os-platform-public}
+  public-url: ${OS_MINIO_PUBLIC_URL:http://127.0.0.1:9000/os-platform-public}
+
+os:
+  master-key: ${OS_MASTER_KEY:Mf/XIdvI7jfEg010FgWhHyIY6fpU/4CUeU5h1v4dGdU=}
+  presign:
+    put-ttl-seconds: ${OS_PRESIGN_PUT_TTL_SECONDS:600}
+    part-ttl-seconds: ${OS_PRESIGN_PART_TTL_SECONDS:3600}
+    get-ttl-seconds: ${OS_PRESIGN_GET_TTL_SECONDS:300}
+  upload:
+    session-idle-hours: ${OS_UPLOAD_SESSION_IDLE_HOURS:24}
+  recycle:
+    retention-days: ${OS_RECYCLE_RETENTION_DAYS:7}
+  audit:
+    retention-days: ${OS_AUDIT_RETENTION_DAYS:180}
+  multipart:
+    threshold-default: ${OS_MULTIPART_THRESHOLD_DEFAULT:8388608}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+knife4j:
+  production: false
+
+idempotent:
+  min-key-length: 8
+  max-key-length: 128
+  in-progress-ttl: 30s
+  completed-ttl: 24h
+  max-result-bytes: 65536

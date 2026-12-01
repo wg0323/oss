@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对象存储平台 · 浏览器直传示例</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page">
+  <header class="page-header">
+    <h1>浏览器直传示例</h1>
+    <p>控制面由示例服务端签名，数据面由浏览器直连 MinIO 预签名地址；页面不持有 appSecret。</p>
+  </header>
+
+  <section class="card">
+    <h2>应用约束</h2>
+    <dl id="config-list">
+      <dt>状态</dt>
+      <dd>加载中…</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>1. 建立上传</h2>
+    <form id="upload-form" autocomplete="off">
+      <div class="field">
+        <label for="file-input">文件</label>
+        <input id="file-input" type="file" required>
+      </div>
+      <div class="field">
+        <label for="visibility">可见性</label>
+        <select id="visibility">
+          <option value="private">private — 私有，预签名短时访问</option>
+          <option value="public">public — 公开，永久直链</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="biz-key">bizKey（断点续传键，应用内活跃态唯一）</label>
+        <input id="biz-key" type="text" maxlength="128" pattern="[A-Za-z0-9._\-]*">
+      </div>
+      <div class="field">
+        <label for="sha256">整文件 SHA-256（可选，用于秒传）</label>
+        <input id="sha256" type="text" maxlength="64" pattern="[a-f0-9]{64}">
+      </div>
+      <div class="actions">
+        <button id="start-button" type="submit">开始 / 续传</button>
+        <button id="abort-button" class="secondary" type="button" disabled>放弃会话</button>
+      </div>
+      <p class="hint">分片大小与数量由平台下发；刷新页面后选择同一文件并保留 bizKey，可只补缺失分片。选 public 时上传完成后会返回永久直链，可直接当作 img 的 src。</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>2. 进度</h2>
+    <progress id="progress" max="100" value="0"></progress>
+    <p id="status" class="status" aria-live="polite">尚未开始</p>
+    <dl id="upload-info">
+      <dt>文件 ID</dt>
+      <dd><code id="current-file-id">—</code></dd>
+    </dl>
+    <dl id="public-url-info" class="is-hidden">
+      <dt>公开直链</dt>
+      <dd><a id="current-public-url" href="#" target="_blank" rel="noopener">—</a></dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>3. 下载</h2>
+    <form id="download-form" autocomplete="off">
+      <div class="field">
+        <label for="file-id">文件 ID</label>
+        <input id="file-id" type="text" maxlength="36" required>
+      </div>
+      <div class="field">
+        <label for="disposition">Content-Disposition</label>
+        <select id="disposition">
+          <option value="attachment">attachment（附件下载）</option>
+          <option value="inline">inline（内联预览）</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit">获取下载 URL</button>
+      </div>
+    </form>
+    <div id="download-result"></div>
+  </section>
+
+  <section class="card">
+    <h2>日志</h2>
+    <pre id="log" class="log" aria-live="polite"></pre>
+  </section>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>
