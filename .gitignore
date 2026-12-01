@@ -1,7 +1,7 @@
 # ===== 版本库范围 =====
-# 纳入：pom.xml、README.md、.gitignore
+# 纳入：pom.xml、README.md、.gitignore、assets/（README 截图）
 #       os-platform-app/、os-platform-client/、os-platform-example/、os-admin-ui/
-# 不纳入：设计文档与 MinIO 脚本（docs/ 除 docs/images/、scripts/）、IDE 配置、构建产物、日志、依赖。
+# 不纳入：设计文档与 MinIO 脚本（docs/、scripts/）、IDE 配置、构建产物、日志、依赖。
 # 如需把文档与脚本全部纳入版本库，删除下面「非源码目录」中的 docs/* 与 scripts/ 两行。
 
 # 非源码目录
@@ -9,7 +9,6 @@
 .idea/
 *.iml
 docs/*
-!docs/images/
 scripts/
 
 # 构建产物
