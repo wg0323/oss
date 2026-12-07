@@ -57,14 +57,18 @@
 
 ```text
 oss/
-├── pom.xml                        # 聚合父 POM，统一依赖版本
-├── os-platform-app/               # 控制面后端：OpenAPI + 管理端 API + 定时任务
-│   └── src/main/
-│       ├── java/com/osplatform/platform/
-│       └── resources/             # application.yml、logback-spring.xml
+├── os-platform-parent/            # 后端 Maven 聚合根（仓库根不放 pom）
+│   ├── pom.xml                    # parent：统一依赖版本
+│   ├── os-platform-common/        # 公共模块：响应体、异常、常量、工具
+│   ├── os-platform-framework/     # 框架模块：安全、持久化、缓存、消息与 Web 全局配置
+│   └── os-platform-server/        # 服务模块：启动类与业务代码
+│       └── src/main/
+│           ├── java/com/osplatform/platform/
+│           └── resources/         # application.yml、logback-spring.xml
 ├── os-platform-client/            # Java SDK（maven.compiler.release=8）
 ├── os-platform-example/           # 浏览器直传示例服务端（端口 8082）
-├── os-admin-ui/                   # 管理端前端（Vue 3 + Element Plus，端口 8848）
+├── os-platform-admin/             # 管理端前端（Vue 3 + Element Plus，端口 8848）
+├── assets/                        # README 截图等 UI 资源
 ├── scripts/
 │   └── minio/                     # 桶初始化：CORS / ILM / 私有策略
 ├── docs/
@@ -76,6 +80,7 @@ oss/
 │   ├── 对象存储平台（MinIO 底座）概要设计.md
 │   ├── detailed-design.md
 │   └── development-plan.md
+├── logs/                          # 运行日志输出（git 忽略）
 └── .vscode/                       # settings.json、launch.json（UTF-8 与调试）
 ```
 
@@ -125,21 +130,21 @@ PowerShell 不支持 `<` 输入重定向，改用：`cmd /c "mysql -u root -p --
 初始管理员 `admin / OsAdmin@2026`，上线前必须用 `PasswordTool` 重新生成哈希替换 `docs\db\002_init_admin.sql` 中的值：
 
 ```bash
-mvn -pl os-platform-app exec:java -Dexec.args="新密码"
+mvn -f os-platform-parent/pom.xml -pl os-platform-server exec:java -Dexec.args="新密码"
 ```
 
 ### 3. 启动后端
 
 ```bash
-mvn -pl os-platform-app spring-boot:run
+mvn -f os-platform-parent/pom.xml -pl os-platform-server spring-boot:run
 ```
 
-启动后健康检查：`http://localhost:8080/actuator/health`。
+启动后健康检查：`http://localhost:8080/actuator/health`；日志统一落仓库根 `logs/`。
 
 ### 4. 运行测试
 
 ```bash
-mvn test -Dmaven.test.skip=false
+mvn -f os-platform-parent/pom.xml test -Dmaven.test.skip=false
 ```
 
 打包默认跳过测试（`maven.test.skip=true`），需要验证时必须显式覆盖该参数。
@@ -171,10 +176,10 @@ MC_ALIAS=local BUCKET=os-platform \
 export OS_EXAMPLE_PLATFORM_ENDPOINT=http://127.0.0.1:8080
 export OS_EXAMPLE_APP_KEY=<appKey>
 export OS_EXAMPLE_APP_SECRET=<appSecret>
-mvn -pl os-platform-example spring-boot:run
+mvn -f os-platform-example/pom.xml spring-boot:run
 ```
 
-Windows cmd 用 `set VAR=value`，PowerShell 用 `$env:VAR='value'`；appKey/appSecret 未配置时应用启动失败。打开 `http://localhost:8082/`。
+Windows cmd 用 `set VAR=value`，PowerShell 用 `$env:VAR='value'`；appKey/appSecret 未配置时应用启动失败。打开 `http://localhost:8082/`。示例不在后端反应堆内，首次运行前先把 parent 与 SDK 装进本地仓库：`mvn -f os-platform-parent/pom.xml install`、`mvn -f os-platform-client/pom.xml install`。
 
 ### 3. 页面操作
 
@@ -191,10 +196,10 @@ Windows cmd 用 `set VAR=value`，PowerShell 用 `$env:VAR='value'`；appKey/app
 
 ## 管理端前端（M10）
 
-`os-admin-ui/` 基于 pure-admin-thin 6.2.0（Vue 3 + Vite 7 + Element Plus 2.14.9 + TS + Pinia + Axios）。
+`os-platform-admin/` 基于 pure-admin-thin 6.2.0（Vue 3 + Vite 7 + Element Plus 2.14.9 + TS + Pinia + Axios）。
 
 ```bash
-cd os-admin-ui
+cd os-platform-admin
 pnpm install
 pnpm dev      # http://localhost:8848，/admin/v1 代理到 8080
 pnpm build    # 产物 dist/
@@ -234,8 +239,8 @@ pnpm build    # 产物 dist/
 ## 部署指南
 
 ```bash
-mvn clean package
-java -Dfile.encoding=UTF-8 -jar os-platform-app/target/os-platform-app-1.0.0-SNAPSHOT.jar
+mvn -f os-platform-parent/pom.xml clean package
+java -Dfile.encoding=UTF-8 -jar os-platform-parent/os-platform-server/target/os-platform-server-1.0.0-SNAPSHOT.jar
 ```
 
 - 日志：`logs/os-platform.log`，按天 + 100MB 滚动，保留 30 天、总量上限 5GB。

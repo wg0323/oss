@@ -6,8 +6,9 @@
 
     <parent>
         <groupId>com.osplatform</groupId>
-        <artifactId>os-platform</artifactId>
+        <artifactId>os-platform-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../os-platform-parent/pom.xml</relativePath>
     </parent>
 
     <artifactId>os-platform-client</artifactId>

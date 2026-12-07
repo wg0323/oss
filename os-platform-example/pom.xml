@@ -6,8 +6,9 @@
 
     <parent>
         <groupId>com.osplatform</groupId>
-        <artifactId>os-platform</artifactId>
+        <artifactId>os-platform-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../os-platform-parent/pom.xml</relativePath>
     </parent>
 
     <artifactId>os-platform-example</artifactId>
@@ -46,6 +47,8 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <!-- 统一日志落仓库根 logs/：spring-boot:run 以仓库根为工作目录 -->
+                    <workingDirectory>${project.basedir}/..</workingDirectory>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
